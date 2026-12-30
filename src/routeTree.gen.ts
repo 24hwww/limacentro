@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PoliticasDePrivacidadRouteImport } from './routes/politicas-de-privacidad'
+import { Route as PublicidadRouteImport } from './routes/publicidad'
 import { Route as QuienesSomosRouteImport } from './routes/quienes-somos'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -31,6 +32,11 @@ const IndexRoute = IndexRouteImport.update({
 const PoliticasDePrivacidadRoute = PoliticasDePrivacidadRouteImport.update({
   id: '/politicas-de-privacidad',
   path: '/politicas-de-privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublicidadRoute = PublicidadRouteImport.update({
+  id: '/publicidad',
+  path: '/publicidad',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuienesSomosRoute = QuienesSomosRouteImport.update({
@@ -92,6 +98,7 @@ const ApiBusinessesMeRoute = ApiBusinessesMeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/politicas-de-privacidad': typeof PoliticasDePrivacidadRoute
+  '/publicidad': typeof PublicidadRoute
   '/quienes-somos': typeof QuienesSomosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/health': typeof ApiHealthRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/politicas-de-privacidad': typeof PoliticasDePrivacidadRoute
+  '/publicidad': typeof PublicidadRoute
   '/quienes-somos': typeof QuienesSomosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/health': typeof ApiHealthRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/politicas-de-privacidad': typeof PoliticasDePrivacidadRoute
+  '/publicidad': typeof PublicidadRoute
   '/quienes-somos': typeof QuienesSomosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/health': typeof ApiHealthRoute
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/politicas-de-privacidad'
+    | '/publicidad'
     | '/quienes-somos'
     | '/sitemap.xml'
     | '/api/health'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/politicas-de-privacidad'
+    | '/publicidad'
     | '/quienes-somos'
     | '/sitemap.xml'
     | '/api/health'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/politicas-de-privacidad'
+    | '/publicidad'
     | '/quienes-somos'
     | '/sitemap.xml'
     | '/api/health'
@@ -186,6 +198,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PoliticasDePrivacidadRoute: typeof PoliticasDePrivacidadRoute
+  PublicidadRoute: typeof PublicidadRoute
   QuienesSomosRoute: typeof QuienesSomosRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiHealthRoute: typeof ApiHealthRoute
@@ -213,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/politicas-de-privacidad'
       fullPath: '/politicas-de-privacidad'
       preLoaderRoute: typeof PoliticasDePrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/publicidad': {
+      id: '/publicidad'
+      path: '/publicidad'
+      fullPath: '/publicidad'
+      preLoaderRoute: typeof PublicidadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quienes-somos': {
@@ -298,6 +318,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PoliticasDePrivacidadRoute: PoliticasDePrivacidadRoute,
+  PublicidadRoute: PublicidadRoute,
   QuienesSomosRoute: QuienesSomosRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiHealthRoute: ApiHealthRoute,

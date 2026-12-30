@@ -20,11 +20,12 @@ import { X, Minus, Plus, Locate, Maximize, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-// OpenFreeMap — tiles vectoriales gratuitos (basados en OpenMapTiles/OSM).
-// Atribución requerida: © OpenFreeMap © OpenMapTiles, datos © OpenStreetMap.
+// OpenMapTiles "Basic" style (openmaptiles/maptiler-basic-gl-style), vendored en
+// public/styles/ y apuntando a los tiles/fuentes gratuitos de OpenFreeMap.
+// Atribución requerida: © OpenMapTiles, datos © OpenStreetMap.
 const defaultStyles = {
-  dark: "https://tiles.openfreemap.org/styles/dark",
-  light: "https://tiles.openfreemap.org/styles/positron",
+  dark: "/styles/maptiler-basic.json",
+  light: "/styles/maptiler-basic.json",
 };
 
 type Theme = "light" | "dark";
@@ -124,7 +125,7 @@ type MapProps = {
    * Pass your theme value here.
    */
   theme?: Theme;
-  /** Custom map styles for light and dark themes. Overrides the default OpenFreeMap styles. */
+  /** Custom map styles for light and dark themes. Overrides the default OpenMapTiles Basic style. */
   styles?: {
     light?: MapStyleOption;
     dark?: MapStyleOption;

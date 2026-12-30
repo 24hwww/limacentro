@@ -104,3 +104,9 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 }
+
+/* Google Sign-In button: forzar iframe a ocupar todo el ancho del contenedor */
+.gsi-button-full,
+.gsi-button-full iframe {
+  width: 100% !important;
+}

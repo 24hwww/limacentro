@@ -25,6 +25,13 @@ export const Footer: React.FC = () => {
                 >
                     Políticas
                 </Link>
+                <span>•</span>
+                <Link
+                    to="/publicidad"
+                    className="hover:text-blue-600 transition-colors hover:underline"
+                >
+                    Publicidad
+                </Link>
             </div>
 
             <div className="mt-1 text-[9px] text-gray-400">

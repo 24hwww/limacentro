@@ -19,7 +19,7 @@ const MapBoard: React.FC<MapBoardProps> = ({ center, businesses, onMarkerClick, 
     if (map && center) {
       map.flyTo({
         center: [center.lng, center.lat],
-        zoom: 14,
+        zoom: 10,
         duration: 1500,
       });
     }
@@ -39,7 +39,7 @@ const MapBoard: React.FC<MapBoardProps> = ({ center, businesses, onMarkerClick, 
     <Map
       ref={setMap}
       center={[LIMA_CENTER.lng, LIMA_CENTER.lat]}
-      zoom={12}
+      zoom={8}
       theme="dark"
       className="h-full w-full"
     >

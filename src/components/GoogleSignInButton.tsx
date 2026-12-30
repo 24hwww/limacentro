@@ -67,8 +67,8 @@ export default function GoogleSignInButton() {
   }
 
   return (
-    <div>
-      <div ref={containerRef} />
+    <div className="w-full">
+      <div ref={containerRef} className="gsi-button-full" />
       {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
     </div>
   );
