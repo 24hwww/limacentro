@@ -83,7 +83,7 @@ export const BusinessForm: React.FC<BusinessFormProps> = ({ onCancel, onSave }) 
       website,
       lat: previewCoords.lat,
       lng: previewCoords.lng,
-      imageUrl: `https://picsum.photos/seed/${encodeURIComponent(formData.name || 'negocio')}/400/300`
+      imageUrl: undefined
     };
 
     onSave(newBusiness);

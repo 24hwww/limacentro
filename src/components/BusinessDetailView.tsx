@@ -1,7 +1,8 @@
 import React from 'react';
 import { Business } from '../types';
 import { X, Phone, Globe, MapPin, Star, Navigation } from 'lucide-react';
-import { safeHttpUrl } from '@/lib/utils';
+import { safeHttpUrl, businessAvatarUrl } from '@/lib/utils';
+import { BusinessReviews } from '@/components/BusinessReviews';
 
 interface BusinessDetailViewProps {
   business: Business;
@@ -41,8 +42,8 @@ export const BusinessDetailView: React.FC<BusinessDetailViewProps> = ({ business
             {/* Image Header */}
             <div className="relative h-48 md:h-64 flex-shrink-0 bg-gray-300">
                 <img
-                    src={business.imageUrl || "https://picsum.photos/500/300"}
-                    alt={`Imagen principal de ${business.name}`}
+                    src={businessAvatarUrl(business.category, business.name)}
+                    alt={`Avatar de ${business.name}`}
                     className="w-full h-full object-cover rounded-t-2xl"
                 />
                 <button
@@ -75,6 +76,8 @@ export const BusinessDetailView: React.FC<BusinessDetailViewProps> = ({ business
                 <p className="text-gray-800 text-lg leading-relaxed mb-8">
                     {business.description}
                 </p>
+
+                <BusinessReviews businessId={Number(business.id)} />
 
                 {/* Action Buttons */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

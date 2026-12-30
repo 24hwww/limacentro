@@ -23,6 +23,8 @@ import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
 import { Route as ApiBusinessesIndexRouteImport } from './routes/api/businesses/index'
 import { Route as ApiBusinessesIdRouteImport } from './routes/api/businesses/$id'
 import { Route as ApiBusinessesMeRouteImport } from './routes/api/businesses/me'
+import { Route as ApiBusinessesIdReportRouteImport } from './routes/api/businesses/$id/report'
+import { Route as ApiBusinessesIdReviewsRouteImport } from './routes/api/businesses/$id/reviews'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +96,16 @@ const ApiBusinessesMeRoute = ApiBusinessesMeRouteImport.update({
   path: '/api/businesses/me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBusinessesIdReportRoute = ApiBusinessesIdReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => ApiBusinessesIdRoute,
+} as any)
+const ApiBusinessesIdReviewsRoute = ApiBusinessesIdReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => ApiBusinessesIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -107,9 +119,11 @@ export interface FileRoutesByFullPath {
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
-  '/api/businesses/$id': typeof ApiBusinessesIdRoute
+  '/api/businesses/$id': typeof ApiBusinessesIdRouteWithChildren
   '/api/businesses/me': typeof ApiBusinessesMeRoute
   '/api/businesses/': typeof ApiBusinessesIndexRoute
+  '/api/businesses/$id/report': typeof ApiBusinessesIdReportRoute
+  '/api/businesses/$id/reviews': typeof ApiBusinessesIdReviewsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -123,9 +137,11 @@ export interface FileRoutesByTo {
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
-  '/api/businesses/$id': typeof ApiBusinessesIdRoute
+  '/api/businesses/$id': typeof ApiBusinessesIdRouteWithChildren
   '/api/businesses/me': typeof ApiBusinessesMeRoute
   '/api/businesses': typeof ApiBusinessesIndexRoute
+  '/api/businesses/$id/report': typeof ApiBusinessesIdReportRoute
+  '/api/businesses/$id/reviews': typeof ApiBusinessesIdReviewsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -140,9 +156,11 @@ export interface FileRoutesById {
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
-  '/api/businesses/$id': typeof ApiBusinessesIdRoute
+  '/api/businesses/$id': typeof ApiBusinessesIdRouteWithChildren
   '/api/businesses/me': typeof ApiBusinessesMeRoute
   '/api/businesses/': typeof ApiBusinessesIndexRoute
+  '/api/businesses/$id/report': typeof ApiBusinessesIdReportRoute
+  '/api/businesses/$id/reviews': typeof ApiBusinessesIdReviewsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -161,6 +179,8 @@ export interface FileRouteTypes {
     | '/api/businesses/$id'
     | '/api/businesses/me'
     | '/api/businesses/'
+    | '/api/businesses/$id/report'
+    | '/api/businesses/$id/reviews'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -177,6 +197,8 @@ export interface FileRouteTypes {
     | '/api/businesses/$id'
     | '/api/businesses/me'
     | '/api/businesses'
+    | '/api/businesses/$id/report'
+    | '/api/businesses/$id/reviews'
   id:
     | '__root__'
     | '/'
@@ -193,6 +215,8 @@ export interface FileRouteTypes {
     | '/api/businesses/$id'
     | '/api/businesses/me'
     | '/api/businesses/'
+    | '/api/businesses/$id/report'
+    | '/api/businesses/$id/reviews'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -207,7 +231,7 @@ export interface RootRouteChildren {
   ApiAuthGoogleRoute: typeof ApiAuthGoogleRoute
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
   ApiAuthMeRoute: typeof ApiAuthMeRoute
-  ApiBusinessesIdRoute: typeof ApiBusinessesIdRoute
+  ApiBusinessesIdRoute: typeof ApiBusinessesIdRouteWithChildren
   ApiBusinessesMeRoute: typeof ApiBusinessesMeRoute
   ApiBusinessesIndexRoute: typeof ApiBusinessesIndexRoute
 }
@@ -312,8 +336,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBusinessesMeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/businesses/$id/report': {
+      id: '/api/businesses/$id/report'
+      path: '/report'
+      fullPath: '/api/businesses/$id/report'
+      preLoaderRoute: typeof ApiBusinessesIdReportRouteImport
+      parentRoute: typeof ApiBusinessesIdRoute
+    }
+    '/api/businesses/$id/reviews': {
+      id: '/api/businesses/$id/reviews'
+      path: '/reviews'
+      fullPath: '/api/businesses/$id/reviews'
+      preLoaderRoute: typeof ApiBusinessesIdReviewsRouteImport
+      parentRoute: typeof ApiBusinessesIdRoute
+    }
   }
 }
+
+interface ApiBusinessesIdRouteChildren {
+  ApiBusinessesIdReportRoute: typeof ApiBusinessesIdReportRoute
+  ApiBusinessesIdReviewsRoute: typeof ApiBusinessesIdReviewsRoute
+}
+
+const ApiBusinessesIdRouteChildren: ApiBusinessesIdRouteChildren = {
+  ApiBusinessesIdReportRoute: ApiBusinessesIdReportRoute,
+  ApiBusinessesIdReviewsRoute: ApiBusinessesIdReviewsRoute,
+}
+
+const ApiBusinessesIdRouteWithChildren = ApiBusinessesIdRoute._addFileChildren(
+  ApiBusinessesIdRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -327,7 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthGoogleRoute: ApiAuthGoogleRoute,
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
   ApiAuthMeRoute: ApiAuthMeRoute,
-  ApiBusinessesIdRoute: ApiBusinessesIdRoute,
+  ApiBusinessesIdRoute: ApiBusinessesIdRouteWithChildren,
   ApiBusinessesMeRoute: ApiBusinessesMeRoute,
   ApiBusinessesIndexRoute: ApiBusinessesIndexRoute,
 }

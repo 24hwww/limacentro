@@ -2,7 +2,7 @@ import React from 'react';
 import { Business } from '../types';
 import { MapPin, Phone, Globe } from 'lucide-react';
 import { RATING_OPTIONS } from '../constants';
-import { safeHttpUrl } from '@/lib/utils';
+import { safeHttpUrl, businessAvatarUrl } from '@/lib/utils';
 
 interface BusinessCardProps {
   business: Business;
@@ -25,8 +25,8 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({ business, onClick, i
     >
       <div className="w-16 h-16 sm:w-24 sm:h-24 flex-shrink-0 bg-gray-200 rounded-md overflow-hidden">
         <img
-          src={business.imageUrl || "https://picsum.photos/200"}
-          alt={`Foto de ${business.name}`}
+          src={businessAvatarUrl(business.category, business.name)}
+          alt={`Avatar de ${business.name}`}
           className="w-full h-full object-cover"
         />
       </div>

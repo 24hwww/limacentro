@@ -27,3 +27,16 @@ export const businessInputSchema = z.object({
 })
 
 export type BusinessInput = z.infer<typeof businessInputSchema>
+
+export const reviewInputSchema = z.object({
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().trim().max(1000).nullable().optional(),
+})
+
+export type ReviewInput = z.infer<typeof reviewInputSchema>
+
+export const reportInputSchema = z.object({
+  reason: z.string().trim().min(5, 'Describe brevemente el motivo').max(1000),
+})
+
+export type ReportInput = z.infer<typeof reportInputSchema>

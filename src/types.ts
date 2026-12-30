@@ -15,6 +15,27 @@ export interface Business {
   source?: string;
 }
 
+export interface BusinessReview {
+  id: number;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  updatedAt: string;
+  user: {
+    id: number;
+    name: string;
+    avatarUrl: string | null;
+  };
+}
+
+export interface BusinessReviewsData {
+  reviews: BusinessReview[];
+  myReview: { rating: number; comment: string | null } | null;
+  average: number | null;
+  count: number;
+  reported: boolean;
+}
+
 export interface User {
   id: string;
   name: string;

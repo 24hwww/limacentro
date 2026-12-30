@@ -17,6 +17,8 @@ model User {
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at")
   businesses   Business[]
+  reviews      BusinessReview[]
+  reports      BusinessReport[]
 
   @@map("users")
 }
@@ -46,4 +48,36 @@ model Business {
   @@index([district], map: "idx_businesses_district")
   @@index([category], map: "idx_businesses_category")
   @@index([source, sourceId], map: "idx_businesses_source")
+  reviews      BusinessReview[]
+  reports      BusinessReport[]
+}
+
+model BusinessReview {
+  id         Int      @id @default(autoincrement())
+  businessId Int      @map("business_id")
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  userId     Int      @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating     Int
+  comment    String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([businessId, userId])
+  @@index([businessId])
+  @@map("business_reviews")
+}
+
+model BusinessReport {
+  id         Int      @id @default(autoincrement())
+  businessId Int      @map("business_id")
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  userId     Int      @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reason     String   @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([businessId, userId])
+  @@index([businessId])
+  @@map("business_reports")
 }
