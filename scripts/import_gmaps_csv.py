@@ -57,25 +57,34 @@ def pick(row: Dict[str, str], field: str) -> Optional[str]:
     return None
 
 
+CANONICAL_CATEGORIES = {
+    "Restaurante", "Hotel", "Tienda", "Servicios", "Salud",
+    "Educación", "Tecnología", "Turismo", "Otros",
+}
+
+
 def map_category(raw: Optional[str]) -> str:
     if not raw:
         return "Otros"
-    text = raw.lower()
-    if any(k in text for k in ("restaurant", "café", "cafe", "bar", "food", "pizzeria", "chifa", "cevicher")):
+    text = raw.strip()
+    if text in CANONICAL_CATEGORIES:
+        return text
+    low = text.lower()
+    if "barber" not in low and any(k in low for k in ("restaurant", "restaurante", "café", "cafe", "bar", "food", "pizzeria", "pizzería", "chifa", "cevicher", "pollería", "polleria", "menú", "menu")):
         return "Restaurante"
-    if any(k in text for k in ("hotel", "hostal", "lodging", "hostel")):
+    if any(k in low for k in ("hotel", "hostal", "lodging", "hostel", "alojamiento", "hostería", "hosteria")):
         return "Hotel"
-    if any(k in text for k in ("pharm", "clinic", "dentist", "doctor", "hospital", "salud", "veterinar")):
+    if any(k in low for k in ("pharm", "farmacia", "clinic", "clínica", "clinica", "dentist", "doctor", "médico", "medico", "hospital", "salud", "veterinar", "óptica", "optica", "psicólog", "psicolog")):
         return "Salud"
-    if any(k in text for k in ("school", "colegio", "academ", "univers", "educat")):
+    if any(k in low for k in ("school", "colegio", "academ", "univers", "educat", "instituto", "nido", "guardería", "guarderia")):
         return "Educación"
-    if any(k in text for k in ("tech", "comput", "software", "electronic")):
+    if any(k in low for k in ("tech", "comput", "software", "electronic", "informática", "informatica")):
         return "Tecnología"
-    if any(k in text for k in ("museum", "tourist", "travel", "turism", "atracc")):
+    if any(k in low for k in ("museum", "tourist", "travel", "turism", "atracc", "agencia de viajes")):
         return "Turismo"
-    if any(k in text for k in ("store", "shop", "tienda", "market", "boutique", "bodega")):
+    if any(k in low for k in ("store", "shop", "tienda", "market", "mercado", "boutique", "bodega", "comercial", "mall", "centro comercial")):
         return "Tienda"
-    if any(k in text for k in ("service", "salon", "bank", "gym", "laundry", "lavander", "taller", "belleza")):
+    if any(k in low for k in ("service", "servicio", "salon", "salón", "peluquer", "barber", "spa", "bank", "banco", "gym", "gimnasio", "fitness", "crossfit", "laundry", "lavander", "taller", "belleza", "estética", "estetica", "agencia")):
         return "Servicios"
     return "Otros"
 
