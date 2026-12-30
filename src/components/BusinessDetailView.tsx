@@ -44,7 +44,7 @@ export const BusinessDetailView: React.FC<BusinessDetailViewProps> = ({ business
                 <img
                     src={businessAvatarUrl(business.category, business.name)}
                     alt={`Avatar de ${business.name}`}
-                    className="w-full h-full object-cover rounded-t-2xl"
+                    className="w-full h-full object-cover"
                 />
                 <button
                     onClick={onClose}

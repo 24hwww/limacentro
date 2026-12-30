@@ -199,7 +199,7 @@ export const BusinessReviews: React.FC<BusinessReviewsProps> = ({
       ) : (
         <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6">
           <p className="text-sm text-gray-700 mb-3">
-            Inicia sesión con Google para dejar tu valoración y comentar.
+            Iniciar sesión con Google para calificar y dejar un comentario.
           </p>
           <GoogleSignInButton />
         </div>
