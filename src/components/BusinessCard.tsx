@@ -2,7 +2,7 @@ import React from 'react';
 import { Business } from '../types';
 import { MapPin, Phone, Globe } from 'lucide-react';
 import { RATING_OPTIONS } from '../constants';
-import { safeHttpUrl, businessAvatarUrl } from '@/lib/utils';
+import { safeHttpUrl, businessAvatarUrl, businessPath } from '@/lib/utils';
 
 interface BusinessCardProps {
   business: Business;
@@ -64,7 +64,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({ business, onClick, i
         </p>
 
         <a
-          href={`/negocio/${business.id}`}
+          href={businessPath(business)}
           onClick={(event) => event.stopPropagation()}
           className="mt-2 inline-block text-xs sm:text-sm text-blue-700 hover:underline"
           aria-label={`Ver ficha pública de ${business.name}`}

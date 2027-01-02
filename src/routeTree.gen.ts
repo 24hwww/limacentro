@@ -16,7 +16,7 @@ import { Route as QuienesSomosRouteImport } from './routes/quienes-somos'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiOnlineUsersRouteImport } from './routes/api/online-users'
-import { Route as NegocioIdRouteImport } from './routes/negocio/$id'
+import { Route as NegocioSlugRouteImport } from './routes/negocio/$slug'
 import { Route as ApiAuthGoogleRouteImport } from './routes/api/auth/google'
 import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
 import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
@@ -61,9 +61,9 @@ const ApiOnlineUsersRoute = ApiOnlineUsersRouteImport.update({
   path: '/api/online-users',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NegocioIdRoute = NegocioIdRouteImport.update({
-  id: '/negocio/$id',
-  path: '/negocio/$id',
+const NegocioSlugRoute = NegocioSlugRouteImport.update({
+  id: '/negocio/$slug',
+  path: '/negocio/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthGoogleRoute = ApiAuthGoogleRouteImport.update({
@@ -115,7 +115,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/health': typeof ApiHealthRoute
   '/api/online-users': typeof ApiOnlineUsersRoute
-  '/negocio/$id': typeof NegocioIdRoute
+  '/negocio/$slug': typeof NegocioSlugRoute
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
@@ -133,7 +133,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/health': typeof ApiHealthRoute
   '/api/online-users': typeof ApiOnlineUsersRoute
-  '/negocio/$id': typeof NegocioIdRoute
+  '/negocio/$slug': typeof NegocioSlugRoute
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
@@ -152,7 +152,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/health': typeof ApiHealthRoute
   '/api/online-users': typeof ApiOnlineUsersRoute
-  '/negocio/$id': typeof NegocioIdRoute
+  '/negocio/$slug': typeof NegocioSlugRoute
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
@@ -172,7 +172,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/health'
     | '/api/online-users'
-    | '/negocio/$id'
+    | '/negocio/$slug'
     | '/api/auth/google'
     | '/api/auth/logout'
     | '/api/auth/me'
@@ -190,7 +190,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/health'
     | '/api/online-users'
-    | '/negocio/$id'
+    | '/negocio/$slug'
     | '/api/auth/google'
     | '/api/auth/logout'
     | '/api/auth/me'
@@ -208,7 +208,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/health'
     | '/api/online-users'
-    | '/negocio/$id'
+    | '/negocio/$slug'
     | '/api/auth/google'
     | '/api/auth/logout'
     | '/api/auth/me'
@@ -227,7 +227,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiOnlineUsersRoute: typeof ApiOnlineUsersRoute
-  NegocioIdRoute: typeof NegocioIdRoute
+  NegocioSlugRoute: typeof NegocioSlugRoute
   ApiAuthGoogleRoute: typeof ApiAuthGoogleRoute
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
   ApiAuthMeRoute: typeof ApiAuthMeRoute
@@ -287,11 +287,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOnlineUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/negocio/$id': {
-      id: '/negocio/$id'
-      path: '/negocio/$id'
-      fullPath: '/negocio/$id'
-      preLoaderRoute: typeof NegocioIdRouteImport
+    '/negocio/$slug': {
+      id: '/negocio/$slug'
+      path: '/negocio/$slug'
+      fullPath: '/negocio/$slug'
+      preLoaderRoute: typeof NegocioSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/google': {
@@ -375,7 +375,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiOnlineUsersRoute: ApiOnlineUsersRoute,
-  NegocioIdRoute: NegocioIdRoute,
+  NegocioSlugRoute: NegocioSlugRoute,
   ApiAuthGoogleRoute: ApiAuthGoogleRoute,
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
   ApiAuthMeRoute: ApiAuthMeRoute,

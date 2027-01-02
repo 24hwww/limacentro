@@ -43,3 +43,27 @@ export function businessAvatarUrl(
 ): string {
   return `https://api.dicebear.com/9.x/glass/svg?seed=${encodeURIComponent(String(seed))}`
 }
+
+export function slugify(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+export function businessSlug(name: string, id: string | number): string {
+  return `${slugify(name) || 'negocio'}-${id}`
+}
+
+export function parseBusinessSlugId(slug: string): number | null {
+  const match = slug.match(/(?:^|-)(\d+)$/)
+  if (!match) return null
+  const id = Number(match[1])
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
+export function businessPath(b: { id: string | number; name: string }): string {
+  return `/negocio/${businessSlug(b.name, b.id)}`
+}

@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { db } from '@/lib/db'
+import { businessSlug } from '@/lib/utils'
 
 const DEFAULT_BASE_URL = 'https://limacentro.com'
 
@@ -12,7 +13,7 @@ export const Route = createFileRoute('/sitemap.xml')({
         const staticUrls = ['/', '/quienes-somos', '/politicas-de-privacidad']
 
         const businesses = await db.business.findMany({
-          select: { id: true, updatedAt: true },
+          select: { id: true, name: true, updatedAt: true },
           orderBy: { updatedAt: 'desc' },
           take: 5000,
         })
@@ -25,7 +26,7 @@ export const Route = createFileRoute('/sitemap.xml')({
             priority: path === '/' ? '1.0' : '0.6',
           })),
           ...businesses.map((business) => ({
-            loc: `${baseUrl}/negocio/${business.id}`,
+            loc: `${baseUrl}/negocio/${businessSlug(business.name, business.id)}`,
             lastmod: business.updatedAt.toISOString(),
             changefreq: 'weekly',
             priority: '0.8',

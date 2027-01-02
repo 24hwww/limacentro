@@ -1,7 +1,7 @@
 import React from 'react';
 import { Business } from '../types';
 import { X, Phone, Globe, MapPin, Star, Navigation, Loader2 } from 'lucide-react';
-import { safeHttpUrl, businessAvatarUrl } from '@/lib/utils';
+import { safeHttpUrl, businessAvatarUrl, businessPath } from '@/lib/utils';
 import { BusinessReviews } from '@/components/BusinessReviews';
 
 interface BusinessDetailViewProps {
@@ -136,16 +136,26 @@ export const BusinessDetailView: React.FC<BusinessDetailViewProps> = ({ business
                         Ruta trazada: {routeSummary}
                       </p>
                     )}
+                    <div className="md:col-span-2 flex gap-2">
+                      <a
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${business.lat},${business.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 text-center text-xs text-blue-700 hover:underline py-1"
+                      >
+                        Google Maps
+                      </a>
+                      <a
+                        href={`https://www.waze.com/ul?ll=${business.lat},${business.lng}&navigate=yes`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 text-center text-xs text-sky-600 hover:underline py-1"
+                      >
+                        Waze
+                      </a>
+                    </div>
                     <a
-                      href={`https://www.google.com/maps/dir/?api=1&destination=${business.lat},${business.lng}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="md:col-span-2 text-center text-xs text-blue-700 hover:underline"
-                    >
-                      Abrir navegación en Google Maps
-                    </a>
-                    <a
-                        href={`/negocio/${business.id}`}
+                        href={businessPath(business)}
                         className="md:col-span-2 flex items-center justify-center gap-2 bg-white text-gray-800 py-3 rounded-xl font-semibold text-base hover:bg-gray-50 transition-colors border border-gray-300 focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 focus:outline-none"
                     >
                         Ver página pública del negocio
