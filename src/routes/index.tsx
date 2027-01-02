@@ -7,10 +7,18 @@ import { BusinessCard } from '@/components/BusinessCard';
 import { BusinessForm } from '@/components/BusinessForm';
 import { BusinessDetailView } from '@/components/BusinessDetailView';
 import { Footer } from '@/components/Footer';
-import { Search, Map as MapIcon, Plus, LogOut, Menu } from 'lucide-react';
+import { Search, Map as MapIcon, Plus, LogOut, Menu, LocateFixed, Navigation, X, Loader2 } from 'lucide-react';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import { OnlineUsersCounter } from '@/components/OnlineUsersCounter';
 import { useAuth } from '@/contexts/AuthContext';
+import {
+  getCurrentPosition,
+  isWithinLima,
+  fetchDrivingRoute,
+  formatDistance,
+  formatDuration,
+  type RouteResult,
+} from '@/lib/geo';
 
 // El mapa solo se carga en el cliente (MapLibre necesita DOM/WebGL)
 const MapBoard = lazy(() => import('@/components/MapBoard'));
@@ -50,6 +58,15 @@ function HomePage() {
   const [showFilterSidebar, setShowFilterSidebar] = useState(false);
   const [mapCenter, setMapCenter] = useState<Coordinates>(LIMA_CENTER);
   const [mounted, setMounted] = useState(false);
+  const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
+  const [routeCoordinates, setRouteCoordinates] = useState<[number, number][] | null>(null);
+  const [routeInfo, setRouteInfo] = useState<RouteResult | null>(null);
+  const [routeTargetName, setRouteTargetName] = useState<string | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [isRouting, setIsRouting] = useState(false);
+  const [geoNotice, setGeoNotice] = useState<string | null>(null);
+  const [showDestinationPicker, setShowDestinationPicker] = useState(false);
+  const noticeTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => setMounted(true), []);
 
@@ -235,6 +252,73 @@ function HomePage() {
     });
   };
 
+  const showNotice = (message: string) => {
+    setGeoNotice(message);
+    if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
+    noticeTimeoutRef.current = setTimeout(() => setGeoNotice(null), 4500);
+  };
+
+  const locateUser = async (): Promise<Coordinates | null> => {
+    setIsLocating(true);
+    try {
+      const pos = await getCurrentPosition();
+      if (!isWithinLima(pos.lat, pos.lng)) {
+        showNotice(
+          'Tu ubicación está fuera del rango de LimaCentro. Solo cubrimos la provincia de Lima.',
+        );
+        return null;
+      }
+      setUserLocation(pos);
+      return pos;
+    } catch {
+      showNotice(
+        'No se pudo obtener tu ubicación. Verifica los permisos de ubicación del navegador.',
+      );
+      return null;
+    } finally {
+      setIsLocating(false);
+    }
+  };
+
+  const handleLocateMe = async () => {
+    const pos = await locateUser();
+    if (pos) setShowDestinationPicker(true);
+  };
+
+  const routeToBusiness = async (business: Business, origin: Coordinates) => {
+    setIsRouting(true);
+    try {
+      const dest = { lat: Number(business.lat), lng: Number(business.lng) };
+      const route = await fetchDrivingRoute(origin, dest);
+      setRouteCoordinates(route.coordinates);
+      setRouteInfo(route);
+      setRouteTargetName(business.name);
+    } finally {
+      setIsRouting(false);
+    }
+  };
+
+  const handleSelectDestination = async (business: Business) => {
+    setShowDestinationPicker(false);
+    handleBusinessClick(business);
+    const origin = userLocation ?? (await locateUser());
+    if (!origin) return;
+    await routeToBusiness(business, origin);
+  };
+
+  const handleGetDirections = async () => {
+    if (!selectedBusiness) return;
+    const origin = userLocation ?? (await locateUser());
+    if (!origin) return;
+    await routeToBusiness(selectedBusiness, origin);
+  };
+
+  const handleClearRoute = () => {
+    setRouteCoordinates(null);
+    setRouteInfo(null);
+    setRouteTargetName(null);
+  };
+
   const toggleSidebar = () => setShowSidebarMobile(!showSidebarMobile);
 
   return (
@@ -253,6 +337,8 @@ function HomePage() {
             <MapBoard
               center={mapCenter}
               businesses={filteredBusinesses}
+              userLocation={userLocation}
+              routeCoordinates={routeCoordinates}
               onMarkerClick={handleBusinessClick}
               onMapBackgroundClick={handleMapBackgroundClick}
             />
@@ -262,6 +348,19 @@ function HomePage() {
             Cargando mapa de Lima...
           </div>
         )}
+        <button
+          onClick={handleLocateMe}
+          disabled={isLocating}
+          className="absolute top-4 left-4 z-[60] bg-white text-gray-800 p-3 rounded-full shadow-lg border border-gray-300 focus:ring-4 focus:ring-blue-500 transition-all hover:scale-105 disabled:opacity-60"
+          aria-label="¿Dónde estoy?"
+          title="¿Dónde estoy?"
+        >
+          {isLocating ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <LocateFixed className="w-5 h-5" />
+          )}
+        </button>
         <button
           onClick={toggleSidebar}
           className="md:hidden fixed top-4 right-4 z-[60] bg-white text-gray-800 p-3 rounded-full shadow-lg border border-gray-300 focus:ring-4 focus:ring-blue-500 transition-all hover:scale-105"
@@ -273,7 +372,30 @@ function HomePage() {
             <Menu className="w-5 h-5" />
           )}
         </button>
+        {routeInfo && routeTargetName && (
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[55] flex items-center gap-2 bg-gray-900 text-white pl-4 pr-2 py-2 rounded-full shadow-xl text-sm max-w-[90%]">
+            <Navigation className="w-4 h-4 text-blue-400 flex-shrink-0" />
+            <span className="whitespace-nowrap overflow-hidden text-ellipsis">
+              A {routeTargetName} · {formatDistance(routeInfo.distanceMeters)} ·{' '}
+              {formatDuration(routeInfo.durationSeconds)}
+              {isRouting && ' · Calculando…'}
+            </span>
+            <button
+              onClick={handleClearRoute}
+              className="p-1 rounded-full hover:bg-white/20 transition-colors flex-shrink-0"
+              aria-label="Quitar ruta"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
+
+      {geoNotice && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[3000] bg-gray-900 text-white px-5 py-3 rounded-xl shadow-2xl text-sm max-w-md text-center">
+          {geoNotice}
+        </div>
+      )}
 
       {/* MOBILE SIDEBAR BACKDROP */}
       {showSidebarMobile && (
@@ -436,6 +558,60 @@ function HomePage() {
         </div>
       )}
 
+      {/* DESTINATION PICKER */}
+      {showDestinationPicker && (
+        <div className="fixed inset-0 z-[1900] flex items-end md:items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setShowDestinationPicker(false)}
+          />
+          <div className="relative bg-white w-full md:w-[480px] md:max-w-[90vw] max-h-[70vh] rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col">
+            <div className="p-4 border-b flex justify-between items-center flex-shrink-0">
+              <div>
+                <h2 className="text-lg font-bold">¿A dónde deseas ir?</h2>
+                <p className="text-xs text-gray-500">
+                  Trazaremos una ruta desde tu ubicación
+                </p>
+              </div>
+              <button
+                onClick={() => setShowDestinationPicker(false)}
+                className="p-2 text-gray-500 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition-colors"
+                aria-label="Cerrar"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="overflow-y-auto custom-scrollbar">
+              {filteredBusinesses.length === 0 ? (
+                <p className="p-6 text-center text-gray-500 text-sm">
+                  No hay negocios con los filtros actuales.
+                </p>
+              ) : (
+                filteredBusinesses.slice(0, 50).map((b) => (
+                  <button
+                    key={b.id}
+                    onClick={() => void handleSelectDestination(b)}
+                    className="w-full text-left px-4 py-3 border-b border-gray-100 hover:bg-blue-50 transition-colors flex items-center gap-3"
+                  >
+                    <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0">
+                      <Navigation className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-gray-900 truncate text-sm">
+                        {b.name}
+                      </p>
+                      <p className="text-xs text-gray-500 truncate">
+                        {b.category} · {b.district}
+                      </p>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* DETAIL OVERLAY */}
       {selectedBusiness && (
         <BusinessDetailView
@@ -448,6 +624,13 @@ function HomePage() {
               district: selectedDistrict || null,
               category: selectedCategory || null,
             })
+          }
+          onGetDirections={() => void handleGetDirections()}
+          isRouting={isRouting}
+          routeSummary={
+            routeInfo && routeTargetName === selectedBusiness.name
+              ? `${formatDistance(routeInfo.distanceMeters)} · ${formatDuration(routeInfo.durationSeconds)}`
+              : null
           }
         />
       )}

@@ -1,17 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Map, MapMarker, MarkerContent, MarkerPopup } from '@/components/ui/map';
+import { Map, MapMarker, MarkerContent, MarkerPopup, MapRoute } from '@/components/ui/map';
 import { Business, Coordinates } from '../types';
 import { LIMA_CENTER } from '../constants';
-import type MapLibreGL from 'maplibre-gl';
+import { LocateFixed } from 'lucide-react';
+import MapLibreGL from 'maplibre-gl';
 
 interface MapBoardProps {
   center: Coordinates;
   businesses: Business[];
+  userLocation?: Coordinates | null;
+  routeCoordinates?: [number, number][] | null;
   onMarkerClick: (b: Business) => void;
   onMapBackgroundClick: () => void;
 }
 
-const MapBoard: React.FC<MapBoardProps> = ({ center, businesses, onMarkerClick, onMapBackgroundClick }) => {
+const MapBoard: React.FC<MapBoardProps> = ({ center, businesses, userLocation, routeCoordinates, onMarkerClick, onMapBackgroundClick }) => {
   const [map, setMap] = useState<MapLibreGL.Map | null>(null);
 
   // Fly to center when it changes
@@ -24,6 +27,28 @@ const MapBoard: React.FC<MapBoardProps> = ({ center, businesses, onMarkerClick, 
       });
     }
   }, [map, center]);
+
+  // Fly to user location when GPS fix arrives
+  useEffect(() => {
+    if (map && userLocation) {
+      map.flyTo({
+        center: [userLocation.lng, userLocation.lat],
+        zoom: 15,
+        duration: 1500,
+      });
+    }
+  }, [map, userLocation]);
+
+  // Fit bounds to the route when it changes
+  useEffect(() => {
+    if (map && routeCoordinates && routeCoordinates.length >= 2) {
+      const bounds = routeCoordinates.reduce(
+        (b, [lng, lat]) => b.extend([lng, lat]),
+        new MapLibreGL.LngLatBounds(routeCoordinates[0], routeCoordinates[0]),
+      );
+      map.fitBounds(bounds, { padding: 60, duration: 1200, maxZoom: 16 });
+    }
+  }, [map, routeCoordinates]);
 
   // Clic en el fondo del mapa (los marcadores hacen stopPropagation)
   useEffect(() => {
@@ -43,6 +68,28 @@ const MapBoard: React.FC<MapBoardProps> = ({ center, businesses, onMarkerClick, 
       theme="dark"
       className="h-full w-full"
     >
+      {routeCoordinates && routeCoordinates.length >= 2 && (
+        <MapRoute
+          id="directions"
+          coordinates={routeCoordinates}
+          color="#2563eb"
+          width={4}
+          opacity={0.85}
+          interactive={false}
+        />
+      )}
+      {userLocation && (
+        <MapMarker longitude={userLocation.lng} latitude={userLocation.lat}>
+          <MarkerContent>
+            <div className="relative flex h-8 w-8 items-center justify-center">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-60" />
+              <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg ring-2 ring-white">
+                <LocateFixed className="h-4 w-4" />
+              </div>
+            </div>
+          </MarkerContent>
+        </MapMarker>
+      )}
       {businesses.map((business) => (
         <MapMarker
           key={business.id}

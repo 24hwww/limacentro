@@ -3,6 +3,13 @@ export const LIMA_CENTER = {
   lng: -77.0428,
 };
 
+export const LIMA_BOUNDS = {
+  minLat: -12.6,
+  maxLat: -11.7,
+  minLng: -77.35,
+  maxLng: -76.6,
+};
+
 export const LIMA_DISTRICTS = [
   "Ancón", "Ate", "Barranco", "Breña", "Carabayllo", "Chaclacayo", "Chorrillos",
   "Cieneguilla", "Comas", "El Agustín", "Independencia", "Jesús María",

@@ -1,15 +1,18 @@
 import React from 'react';
 import { Business } from '../types';
-import { X, Phone, Globe, MapPin, Star, Navigation } from 'lucide-react';
+import { X, Phone, Globe, MapPin, Star, Navigation, Loader2 } from 'lucide-react';
 import { safeHttpUrl, businessAvatarUrl } from '@/lib/utils';
 import { BusinessReviews } from '@/components/BusinessReviews';
 
 interface BusinessDetailViewProps {
   business: Business;
   onClose: () => void;
+  onGetDirections?: () => void;
+  isRouting?: boolean;
+  routeSummary?: string | null;
 }
 
-export const BusinessDetailView: React.FC<BusinessDetailViewProps> = ({ business, onClose }) => {
+export const BusinessDetailView: React.FC<BusinessDetailViewProps> = ({ business, onClose, onGetDirections, isRouting = false, routeSummary = null }) => {
   const website = safeHttpUrl(business.website);
   return (
     <>
@@ -103,14 +106,43 @@ export const BusinessDetailView: React.FC<BusinessDetailViewProps> = ({ business
                             Sitio Web
                         </a>
                     )}
-                    <a
+                    {onGetDirections ? (
+                      <button
+                        type="button"
+                        onClick={onGetDirections}
+                        disabled={isRouting}
+                        className="md:col-span-2 flex items-center justify-center gap-2 bg-gray-900 text-white py-4 rounded-xl font-bold text-base hover:bg-gray-800 transition-colors shadow-lg mt-2 focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 focus:outline-none disabled:opacity-60"
+                      >
+                        {isRouting ? (
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                        ) : (
+                          <Navigation className="w-5 h-5" />
+                        )}
+                        {isRouting ? 'Calculando ruta…' : 'Trazar ruta en el mapa'}
+                      </button>
+                    ) : (
+                      <a
                         href={`https://www.google.com/maps/dir/?api=1&destination=${business.lat},${business.lng}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="md:col-span-2 flex items-center justify-center gap-2 bg-gray-900 text-white py-4 rounded-xl font-bold text-base hover:bg-gray-800 transition-colors shadow-lg mt-2 focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 focus:outline-none"
-                    >
+                      >
                         <Navigation className="w-5 h-5" />
                         Cómo llegar
+                      </a>
+                    )}
+                    {routeSummary && (
+                      <p className="md:col-span-2 text-center text-sm text-gray-600 -mt-1">
+                        Ruta trazada: {routeSummary}
+                      </p>
+                    )}
+                    <a
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${business.lat},${business.lng}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="md:col-span-2 text-center text-xs text-blue-700 hover:underline"
+                    >
+                      Abrir navegación en Google Maps
                     </a>
                     <a
                         href={`/negocio/${business.id}`}
