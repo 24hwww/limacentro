@@ -24,7 +24,7 @@ bun install
 bun run dev          # dev server :3000
 bun run build        # build → dist/
 bun run start        # servidor prod Bun (server.ts)
-bun test             # vitest run
+bun run test         # vitest run (NO usar `bun test`: es el runner de Bun)
 bun run typecheck    # tsc --noEmit
 bun run db:generate  # prisma generate
 bun run db:migrate   # prisma migrate deploy

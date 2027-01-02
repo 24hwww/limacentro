@@ -45,6 +45,7 @@ function HomePage() {
   const search = Route.useSearch();
 
   const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [isLoadingBusinesses, setIsLoadingBusinesses] = useState(true);
   const [showSidebarMobile, setShowSidebarMobile] = useState(false);
   const [showFilterSidebar, setShowFilterSidebar] = useState(false);
   const [mapCenter, setMapCenter] = useState<Coordinates>(LIMA_CENTER);
@@ -90,6 +91,8 @@ function HomePage() {
         setBusinesses(data);
       } catch (error) {
         console.error('Failed to load businesses from API:', error);
+      } finally {
+        setIsLoadingBusinesses(false);
       }
     };
     void loadBusinesses();
@@ -342,7 +345,9 @@ function HomePage() {
 
               {/* LIST */}
               <div className="flex-1 overflow-y-auto custom-scrollbar bg-white flex flex-col">
-                {filteredBusinesses.length === 0 ? (
+                {isLoadingBusinesses ? (
+                  <BusinessListSkeleton />
+                ) : filteredBusinesses.length === 0 ? (
                   <div className="p-6 sm:p-10 text-center text-gray-600 flex-1">
                     <p className="text-base sm:text-lg">
                       No se encontraron negocios.
@@ -375,12 +380,12 @@ function HomePage() {
 
       {/* FILTER SIDEBAR OVERLAY */}
       {showFilterSidebar && (
-        <div className="fixed inset-0 z-50 flex">
+        <div className="fixed inset-0 z-50 flex pointer-events-none">
           <div
-            className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+            className="fixed inset-0 bg-black bg-opacity-50 md:hidden pointer-events-auto"
             onClick={() => setShowFilterSidebar(false)}
           ></div>
-          <div className="relative bg-white w-72 sm:w-80 h-full shadow-xl flex flex-col transform transition-transform duration-300 ease-in-out">
+          <div className="pointer-events-auto relative bg-white w-72 sm:w-80 h-full shadow-xl flex flex-col transform transition-transform duration-300 ease-in-out">
             <div className="p-4 sm:p-5 border-b flex justify-between items-center">
               <h2 className="text-lg sm:text-xl font-bold">Filtros</h2>
               <button
@@ -446,6 +451,31 @@ function HomePage() {
           }
         />
       )}
+    </div>
+  );
+}
+
+function BusinessListSkeleton() {
+  return (
+    <div className="flex-1" aria-busy="true" aria-label="Cargando negocios">
+      <div className="px-3 sm:px-5 py-2.5 sm:py-3">
+        <div className="h-4 w-32 bg-gray-200 rounded animate-pulse" />
+      </div>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div
+          key={i}
+          className="flex gap-3 sm:gap-4 p-3 sm:p-5 border-b border-gray-200"
+        >
+          <div className="w-16 h-16 sm:w-24 sm:h-24 flex-shrink-0 bg-gray-200 rounded-md animate-pulse" />
+          <div className="flex-1 min-w-0 space-y-2">
+            <div className="h-3 w-20 bg-gray-200 rounded animate-pulse" />
+            <div className="h-4 w-3/4 bg-gray-200 rounded animate-pulse" />
+            <div className="h-3 w-1/2 bg-gray-200 rounded animate-pulse" />
+            <div className="h-3 w-full bg-gray-200 rounded animate-pulse" />
+            <div className="h-3 w-5/6 bg-gray-200 rounded animate-pulse" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
