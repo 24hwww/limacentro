@@ -10,6 +10,7 @@ import { Footer } from '@/components/Footer';
 import { Search, Map as MapIcon, Plus, LogOut, Menu, LocateFixed, Navigation, X, Loader2 } from 'lucide-react';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import { OnlineUsersCounter } from '@/components/OnlineUsersCounter';
+import { LimaStatus } from '@/components/LimaStatus';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   getCurrentPosition,
@@ -66,6 +67,7 @@ function HomePage() {
   const [isRouting, setIsRouting] = useState(false);
   const [geoNotice, setGeoNotice] = useState<string | null>(null);
   const [showDestinationPicker, setShowDestinationPicker] = useState(false);
+  const [visiblePerCategory, setVisiblePerCategory] = useState(2);
   const noticeTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => setMounted(true), []);
@@ -134,6 +136,34 @@ function HomePage() {
   const selectedBusiness = useMemo(
     () => businesses.find((b) => String(b.id) === activeBusinessId),
     [businesses, activeBusinessId],
+  );
+
+  useEffect(() => {
+    setVisiblePerCategory(2);
+  }, [searchQuery, selectedDistrict, selectedCategory]);
+
+  const groupedBusinesses = useMemo(() => {
+    const groups = new Map<string, Business[]>();
+    for (const b of filteredBusinesses) {
+      const arr = groups.get(b.category);
+      if (arr) arr.push(b);
+      else groups.set(b.category, [b]);
+    }
+    const order = (cat: string) => {
+      const i = CATEGORIES.indexOf(cat);
+      return i === -1 ? CATEGORIES.length : i;
+    };
+    return [...groups.entries()]
+      .map(([category, items]) => ({ category, items }))
+      .sort(
+        (a, b) =>
+          order(a.category) - order(b.category) ||
+          a.category.localeCompare(b.category),
+      );
+  }, [filteredBusinesses]);
+
+  const hasMoreResults = groupedBusinesses.some(
+    (g) => g.items.length > visiblePerCategory,
   );
 
   // Handlers
@@ -420,6 +450,7 @@ function HomePage() {
             <h1 className="text-xl sm:text-2xl tracking-tight">LIMACENTRO</h1>
             <OnlineUsersCounter />
           </div>
+          <LimaStatus />
           <div className="mt-3 sm:mt-4">
             <UserSection />
           </div>
@@ -481,14 +512,33 @@ function HomePage() {
                       {filteredBusinesses.length} Resultados en Lima
                     </div>
                     <div className="flex-1">
-                      {filteredBusinesses.map((b) => (
-                        <BusinessCard
-                          key={b.id}
-                          business={b}
-                          onClick={handleBusinessClick}
-                          isActive={String(activeBusinessId) === String(b.id)}
-                        />
+                      {groupedBusinesses.map((group) => (
+                        <div key={group.category}>
+                          <div className="px-3 sm:px-5 py-2 text-[11px] font-bold text-blue-800 uppercase tracking-wider bg-blue-50 border-b border-blue-100">
+                            {group.category} · {group.items.length}
+                          </div>
+                          {group.items.slice(0, visiblePerCategory).map((b) => (
+                            <BusinessCard
+                              key={b.id}
+                              business={b}
+                              onClick={handleBusinessClick}
+                              isActive={String(activeBusinessId) === String(b.id)}
+                            />
+                          ))}
+                        </div>
                       ))}
+                      {hasMoreResults ? (
+                        <button
+                          onClick={() => setVisiblePerCategory((v) => v + 8)}
+                          className="w-full py-3 text-sm font-semibold text-blue-700 hover:bg-blue-50 transition-colors border-b border-gray-200"
+                        >
+                          Mostrar más resultados
+                        </button>
+                      ) : (
+                        <p className="py-3 text-center text-xs text-gray-400">
+                          Fin de resultados
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}

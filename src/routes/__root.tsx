@@ -12,7 +12,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://tiles.openfreemap.org https://openmaptiles.github.io https://nominatim.openstreetmap.org https://accounts.google.com https://oauth2.googleapis.com https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net",
+  "connect-src 'self' https://tiles.openfreemap.org https://openmaptiles.github.io https://nominatim.openstreetmap.org https://api.open-meteo.com https://router.project-osrm.org https://accounts.google.com https://oauth2.googleapis.com https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net",
   "worker-src 'self' blob:",
   "frame-src https://accounts.google.com",
   "frame-ancestors 'self'",
